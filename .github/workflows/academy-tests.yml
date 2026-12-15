@@ -1,0 +1,20 @@
+name: Academy regression
+on:
+  push:
+    branches: [feature/stell-ai-academy]
+permissions:
+  contents: read
+concurrency:
+  group: academy-regression
+  cancel-in-progress: true
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests -p "test_academy*.py" -v
+      - run: docker compose -f compose.academy.yml config --quiet
