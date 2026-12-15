@@ -56,6 +56,7 @@ def recover_cycle(db, now, generator, base_url, model):
 
 def main():
     from runtime_app.academy_model import generate
+    from runtime_app.academy_control import enabled
     model = os.environ.get("ACADEMY_MODEL", "")
     base_url = os.environ.get("ACADEMY_MODEL_URL", "http://ollama:11434")
     path = Path(os.environ.get("ACADEMY_DB", "/data/academy.sqlite"))
@@ -63,9 +64,14 @@ def main():
     db = connect(path)
     try:
         while True:
+            if not enabled(db):
+                time.sleep(5)
+                continue
             now = time.time()
             print(json.dumps(recover_cycle(db, now, generate, base_url, model)), flush=True)
-            time.sleep(max(1, INTERVAL - time.time() % INTERVAL))
+            deadline = (int(now) // INTERVAL + 1) * INTERVAL
+            while enabled(db) and time.time() < deadline:
+                time.sleep(min(5, max(0.1, deadline - time.time())))
     finally:
         db.close()
 
