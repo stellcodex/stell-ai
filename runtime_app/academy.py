@@ -22,14 +22,34 @@ def tick(db, now):
                    (slot, TOPICS[slot % len(TOPICS)]))
     return db.execute("SELECT slot, topic, status FROM jobs WHERE slot=?", (slot,)).fetchone()
 
+def run_cycle(db, now, generator, base_url, model):
+    slot, topic, status = tick(db, now)
+    if status != "awaiting_model" or not model:
+        return slot, topic, status
+    try:
+        candidate = generator(topic, base_url, model)
+        if candidate.get("status") != "awaiting_validation" or not candidate.get("candidate"):
+            raise ValueError("Invalid candidate")
+        evidence = json.dumps(candidate, ensure_ascii=False)
+        if len(evidence.encode("utf-8")) > 524288:
+            raise ValueError("Candidate too large")
+    except Exception as exc:
+        return slot, topic, "model_error:" + type(exc).__name__
+    with db:
+        db.execute("UPDATE jobs SET status='awaiting_validation', evidence=? WHERE slot=? AND status='awaiting_model'", (evidence, slot))
+    return slot, topic, "awaiting_validation"
+
 def main():
+    from runtime_app.academy_model import generate
+    model = os.environ.get("ACADEMY_MODEL", "")
+    base_url = os.environ.get("ACADEMY_MODEL_URL", "http://ollama:11434")
     path = Path(os.environ.get("ACADEMY_DB", "/data/academy.sqlite"))
     path.parent.mkdir(parents=True, exist_ok=True)
     db = connect(path)
     try:
         while True:
             now = time.time()
-            print(json.dumps(tick(db, now)), flush=True)
+            print(json.dumps(run_cycle(db, now, generate, base_url, model)), flush=True)
             time.sleep(max(1, INTERVAL - time.time() % INTERVAL))
     finally:
         db.close()
