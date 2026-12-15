@@ -9,6 +9,11 @@ INTERVAL = 600
 TOPICS = ("solidworks_vba", "solidworks_api", "geomagic", "python", "cpp",
           "csharp", "typescript", "sql", "security", "regression")
 
+from runtime_app.academy_curriculum import load_topics
+
+CURRICULUM = Path(__file__).resolve().parent.parent / "academy_runner" / "ENGINEERING_CURRICULUM.json"
+TOPICS = load_topics(CURRICULUM, TOPICS)
+
 def connect(path):
     db = sqlite3.connect(path, timeout=5)
     db.execute("CREATE TABLE IF NOT EXISTS jobs (slot INTEGER PRIMARY KEY, topic TEXT NOT NULL, status TEXT NOT NULL, evidence TEXT)")
