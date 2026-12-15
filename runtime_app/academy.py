@@ -59,6 +59,12 @@ def recover_cycle(db, now, generator, base_url, model):
             break
     return result
 
+def guarded_cycle(db, now, generator, base_url, model):
+    # No trusted foundation attestation issuer is integrated yet.
+    # Fail closed rather than treating model-generated answers as proof.
+    from runtime_app.academy_foundation import REQUIRED
+    return (int(now) // INTERVAL, "foundation", "blocked_pending_independent_assessment")
+
 def main():
     from runtime_app.academy_model import generate
     from runtime_app.academy_control import enabled
@@ -73,7 +79,7 @@ def main():
                 time.sleep(5)
                 continue
             now = time.time()
-            print(json.dumps(recover_cycle(db, now, generate, base_url, model)), flush=True)
+            print(json.dumps(guarded_cycle(db, now, generate, base_url, model)), flush=True)
             deadline = (int(now) // INTERVAL + 1) * INTERVAL
             while enabled(db) and time.time() < deadline:
                 time.sleep(min(5, max(0.1, deadline - time.time())))
