@@ -39,6 +39,21 @@ def run_cycle(db, now, generator, base_url, model):
         db.execute("UPDATE jobs SET status='awaiting_validation', evidence=? WHERE slot=? AND status='awaiting_model'", (evidence, slot))
     return slot, topic, "awaiting_validation"
 
+def recover_cycle(db, now, generator, base_url, model):
+    from runtime_app.academy_ledger import pending_jobs
+    current = tick(db, now)
+    if not model:
+        return current
+    # Prefer current work; retry one older job per cycle to bound resource use.
+    result = run_cycle(db, now, generator, base_url, model)
+    if result[2].startswith("model_error:"):
+        return result
+    for slot, topic, status in pending_jobs(db, limit=2):
+        if slot < current[0]:
+            run_cycle(db, slot * INTERVAL, generator, base_url, model)
+            break
+    return result
+
 def main():
     from runtime_app.academy_model import generate
     model = os.environ.get("ACADEMY_MODEL", "")
@@ -49,7 +64,7 @@ def main():
     try:
         while True:
             now = time.time()
-            print(json.dumps(run_cycle(db, now, generate, base_url, model)), flush=True)
+            print(json.dumps(recover_cycle(db, now, generate, base_url, model)), flush=True)
             time.sleep(max(1, INTERVAL - time.time() % INTERVAL))
     finally:
         db.close()
