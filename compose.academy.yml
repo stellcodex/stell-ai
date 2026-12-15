@@ -1,0 +1,28 @@
+services:
+  academy:
+    build:
+      context: .
+      dockerfile: academy_runner/academy.Dockerfile
+    restart: unless-stopped
+    init: true
+    mem_limit: 512m
+    cpus: 0.5
+    pids_limit: 32
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      ACADEMY_DB: /data/academy.sqlite
+      ACADEMY_MODEL: ${ACADEMY_MODEL:-}
+      ACADEMY_MODEL_URL: ${ACADEMY_MODEL_URL:-http://host.docker.internal:11434}
+    volumes:
+      - academy_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+volumes:
+  academy_data:
