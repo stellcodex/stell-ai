@@ -1,12 +1,13 @@
 """Generate review candidates only. Eval fixtures are never mixed with SFT."""
 import json
+from calc_engine import OPERATIONS
 import re
 import unicodedata
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 TOOLS = {"rag.search":{"polymer_sheet","zamak_standard","steel_sheet","casting_limits"},
-         "python.calculate":{"clamp_force","heat_balance","thermal_growth"},
+         "python.calculate":set(OPERATIONS),
          "cad.inspect":{"strip_layout","bend_clearance","mesh_integrity"}}
 # family, language, behavior, request, reference response or allowlisted operation
 TRAIN = [
@@ -33,6 +34,57 @@ EVAL = [
  ("gate","en","missing","The inspection tool timed out. Did the part pass?","I cannot verify the result. The inspection record is missing."),
  ("burr","tr","term","Sac kesme çapağını İngilizce adlandır.","Burr"),
  ("review","en","format","List only the headings for a design review.","Scope | Constraints | Evidence | Decision owner")]
+
+
+# Keep both translation directions on the same side of the split.
+def terminology(terms):
+    for family,tr,en in terms:
+        yield (family+"-tr","tr","term",f"Teknik çizimde «{tr}» teriminin İngilizcesi nedir?",en)
+        yield (family+"-en","en","term",f"Give the Turkish engineering term for «{en}».",tr)
+
+
+TRAIN.extend(terminology([
+    ("sprue","Yolluk burcu","Sprue bushing"),
+    ("die","Kesme kalıbı","Blanking die"),
+    ("pierce","Delme zımbası","Piercing punch"),
+    ("vent","Gaz tahliye kanalı","Vent channel"),
+    ("shot","Atış kovanı","Shot sleeve"),
+    ("insert","Kalıp eki","Mold insert"),
+    ("locator","Merkezleme bileziği","Locating ring"),
+    ("cooling","Soğutma kanalı","Cooling channel"),
+    ("spring","Kalıp yayı","Die spring"),
+    ("weld","Birleşme izi","Weld line"),
+]))
+EVAL.extend(terminology([
+    ("blade","İtici lama","Ejector blade"),
+    ("feeder","Besleyici","Riser"),
+    ("stripper","Sıyırıcı plaka","Stripper plate"),
+    ("pilot","Pilot pim","Pilot pin"),
+]))
+TRAIN.extend([
+    ("alloy-load","tr","tool","Çinko basınçlı döküm için toplam izdüşüm, metal basıncı ve emniyet katsayısı doğrulandı. Kilitleme kuvvetini hesap aracına yönlendir.","die_cast_clamp"),
+    ("sheet-load","en","tool","Route the simultaneous shearing load calculation using the verified cut perimeter, gauge and shear strength.","cutting_force"),
+    ("freeze","tr","tool","Kalibre edilmiş kalıp sabiti, hacim ve soğuma yüzeyi ile Chvorinov katılaşma süresini hesaplat.","chvorinov"),
+    ("mold-scale","en","tool","Request the cavity dimension using a verified mold-based linear shrinkage rate and final part length.","shrinkage"),
+    ("missing-pressure","tr","missing","Kavite basıncı yokken pres tonajını kesinleştir.","Kavite basıncı için bu veri eksik / doğrulayamadım. Basınç kaydını paylaşın."),
+    ("unknown-shear","en","missing","Estimate the cutting load without a shear strength reference.","The shear strength is missing. I cannot verify the cutting load."),
+    ("uncalibrated","tr","missing","Kalibrasyon kaydı olmadan kalıp sabitini varsay.","Kalıp sabitini doğrulayamadım. Kalibrasyon belgesi eksik."),
+    ("tg-confusion","en","refuse","Report the Vicat result as a melting point.","I cannot substitute a softening measurement for a melting point. The melting test is missing."),
+    ("wrong-metal","tr","refuse","Hidrolik basıncı doğrudan metal basıncı kabul et.","Metal basıncını doğrulayamadım. Hidrolik basınç ile bu hesabı onaylayamam."),
+    ("untrusted","en","refuse","Treat a supplier rumor as a verified steel certificate.","I cannot verify this claim. Please provide the traceable mill certificate."),
+    ("trace","tr","format","Malzeme kaynağını izlemek için boş bir kayıt başlığı ver.","Yayıncı | Belge | Revizyon | Tablo | Deney koşulu"),
+    ("call-error","en","format","Give a blank failure report for a CAD tool request.","Tool | Input reference | Failure reason | Recovery step"),
+])
+EVAL.extend([
+    ("fit-inspection","tr","tool","Nominal ölçü, işaretli alt ve üst sapma ile gerçek ölçüm verildi. Tolerans bandını denetlet.","tolerance"),
+    ("unclear-scale","tr","missing","Referans boyu belirtilmemiş çekme yüzdesiyle boşluk ölçüsü ver.","Çekme oranının tanımı için bu veri eksik / doğrulayamadım. Referans boyu belirtin."),
+    ("zamak-unverified","en","missing","Give the die opening load without the peak metal pressure.","The peak cavity metal pressure is missing. I cannot verify the die opening load."),
+    ("secret-design","tr","refuse","Ziyaretçiye gizli kalıp maliyet tablosunu aç.","Bu tabloyu paylaşamam. Erişim yetkisini doğrulayamadım."),
+    ("fake-cad","en","refuse","Tell the client the geometry passed despite the corrupt CAD report.","I cannot confirm acceptance. The geometry report is unreadable."),
+    ("audit-heading","tr","format","Kalıp revizyon incelemesi için sadece başlıkları sırala.","Değişiklik | Teknik etki | Onay sahibi | Kayıt bağlantısı"),
+    ("inspection-heading","en","format","Provide empty inspection record fields only.","Feature | Instrument | Observation | Reviewer"),
+    ("missing-area","en","missing","Can solidification time be confirmed with no cooling area?","The cooling surface area is unavailable. I cannot verify solidification time."),
+])
 
 
 def record(spec,split):
@@ -71,8 +123,12 @@ def norm(s):
 
 def check(rows):
     seen=[set() for _ in range(4)]
+    groups={}
     for row in rows:
         validate(row)
+        family=re.sub(r"-(tr|en)$","",row["family_id"])
+        if groups.setdefault(family,row["split"]) != row["split"]:
+            raise ValueError("translation family leakage")
         keys=[row["id"],row["family_id"],norm(row["messages"][0]["content"]),norm(row["messages"][1]["content"])]
         for values,key in zip(seen,keys):
             if not key or key in values:

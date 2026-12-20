@@ -1,0 +1,468 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Academy V12 material reference profile",
+  "description": "Partial data exchange profile. Validate source revision and licensing independently. Steel designations do not imply interchangeability.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/plastic"
+    },
+    {
+      "$ref": "#/$defs/steel"
+    },
+    {
+      "$ref": "#/$defs/standardElement"
+    }
+  ],
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "document_id",
+        "revision",
+        "locator",
+        "publisher"
+      ],
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "publisher": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "glassTransition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "property",
+            "value",
+            "unit",
+            "method",
+            "conditions"
+          ],
+          "properties": {
+            "property": {
+              "const": "Tg"
+            },
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": -273.15
+            },
+            "unit": {
+              "const": "degC"
+            },
+            "method": {
+              "const": "ISO 11357-2"
+            },
+            "conditions": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          }
+        },
+        {
+          "const": null
+        }
+      ],
+      "description": "Null means no verified measurement."
+    },
+    "vicatSoftening": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "property",
+            "value",
+            "unit",
+            "method",
+            "conditions",
+            "variant"
+          ],
+          "properties": {
+            "property": {
+              "const": "Vicat"
+            },
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": -273.15
+            },
+            "unit": {
+              "const": "degC"
+            },
+            "method": {
+              "const": "ISO 306"
+            },
+            "conditions": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "variant": {
+              "enum": [
+                "A50",
+                "A120",
+                "B50",
+                "B120"
+              ]
+            }
+          }
+        },
+        {
+          "const": null
+        }
+      ],
+      "description": "Null means no verified measurement."
+    },
+    "melting": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "property",
+            "value",
+            "unit",
+            "method",
+            "conditions"
+          ],
+          "properties": {
+            "property": {
+              "const": "Tm"
+            },
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": -273.15
+            },
+            "unit": {
+              "const": "degC"
+            },
+            "method": {
+              "const": "ISO 11357-3"
+            },
+            "conditions": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          }
+        },
+        {
+          "const": null
+        }
+      ],
+      "description": "Null means no verified measurement."
+    },
+    "plastic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "source",
+        "grade",
+        "polymer",
+        "data_system",
+        "morphology",
+        "Tg",
+        "Vicat",
+        "Tm",
+        "molding_shrinkage"
+      ],
+      "properties": {
+        "kind": {
+          "const": "plastic"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "grade": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "polymer": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "data_system": {
+          "enum": [
+            "CAMPUS",
+            "ISO 10350-1"
+          ]
+        },
+        "morphology": {
+          "enum": [
+            "amorphous",
+            "semi_crystalline"
+          ]
+        },
+        "Tg": {
+          "$ref": "#/$defs/glassTransition"
+        },
+        "Vicat": {
+          "$ref": "#/$defs/vicatSoftening"
+        },
+        "Tm": {
+          "$ref": "#/$defs/melting"
+        },
+        "molding_shrinkage": {
+          "oneOf": [
+            {
+              "const": null
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "method",
+                "unit",
+                "parallel",
+                "normal",
+                "conditions"
+              ],
+              "properties": {
+                "method": {
+                  "const": "ISO 294-4"
+                },
+                "unit": {
+                  "const": "%"
+                },
+                "parallel": {
+                  "type": "number",
+                  "minimum": 0,
+                  "exclusiveMaximum": 100
+                },
+                "normal": {
+                  "type": "number",
+                  "minimum": 0,
+                  "exclusiveMaximum": 100
+                },
+                "conditions": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "morphology": {
+                "const": "amorphous"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "Tm": {
+                "const": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    "steel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "source",
+        "supplier",
+        "grade",
+        "designation_system",
+        "condition",
+        "hardness"
+      ],
+      "properties": {
+        "kind": {
+          "const": "steel"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "supplier": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "grade": {
+          "enum": [
+            "1.2344",
+            "H13",
+            "1.2083",
+            "P20",
+            "1.2312",
+            "D2",
+            "1.2379"
+          ]
+        },
+        "designation_system": {
+          "enum": [
+            "EN",
+            "AISI"
+          ]
+        },
+        "condition": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "hardness": {
+          "oneOf": [
+            {
+              "const": null
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "unit",
+                "method",
+                "value"
+              ],
+              "properties": {
+                "unit": {
+                  "const": "HRC"
+                },
+                "method": {
+                  "const": "ISO 6508-1"
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              }
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "designation_system": {
+                "const": "EN"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "grade": {
+                "enum": [
+                  "1.2344",
+                  "1.2083",
+                  "1.2312",
+                  "1.2379"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "grade": {
+                "enum": [
+                  "P20",
+                  "D2",
+                  "H13"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "standardElement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "source",
+        "manufacturer",
+        "part_number",
+        "series",
+        "dimensions"
+      ],
+      "properties": {
+        "kind": {
+          "const": "standard_element"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "manufacturer": {
+          "enum": [
+            "HASCO",
+            "DME",
+            "MISUMI"
+          ]
+        },
+        "part_number": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "series": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "dimensions": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "unit"
+            ],
+            "properties": {
+              "value": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "unit": {
+                "enum": [
+                  "mm",
+                  "cm",
+                  "in"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
