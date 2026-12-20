@@ -1,0 +1,16 @@
+{
+  "Qwen/Qwen2.5-1.5B-Instruct": {
+    "rows": 196,
+    "max_tokens": 294,
+    "min_tokens": 138,
+    "eos": 151645,
+    "pad": 151643
+  },
+  "Qwen/Qwen2.5-7B-Instruct": {
+    "rows": 196,
+    "max_tokens": 294,
+    "min_tokens": 138,
+    "eos": 151645,
+    "pad": 151643
+  }
+}
