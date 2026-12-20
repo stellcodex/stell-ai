@@ -34,10 +34,22 @@ Aynı sorgularda taban model, V11 ve V12 adaptörlerini aynı retrieval anlık g
 
 ## Çalıştırılabilir başlangıç kümesi
 
-Kök dizinde `python build_v12_scaffold.py` çalıştırıldığında 10 eğitim adayı ve 12 altın değerlendirme taslağı üretilir. `python -m unittest discover -v` için FastAPI ve TestClient bağımlılıkları gerekir. Şema kapalı örnek kataloğuyla sınırlıdır. Yeni aile eklenirken dil, kaynak, hedef araç ve yanıt gözden geçirilmelidir. pending etiketli örnekler uzman onayı almamıştır. Eğitimde yalnızca onaylanan train örneklerinin assistant dizileri kayba girer. Eval dosyası eğitim girdisi veya retrieval kaynağı olamaz. Test, V11 ve V12 arasında normalize tam eşleşme ve V12 içinde aile ayrımını denetler. Anlamsal sızıntı ve performans eşikleri için ayrı değerlendirme gerekir.
+Kök dizinde `python build_v12_scaffold.py` çalıştırıldığında 42 eğitim adayı ve 28 altın değerlendirme taslağı üretilir. `python -m unittest discover -v` için FastAPI ve TestClient bağımlılıkları gerekir. Şema kapalı örnek kataloğuyla sınırlıdır. Yeni aile eklenirken dil, kaynak, hedef araç ve yanıt gözden geçirilmelidir. pending etiketli örnekler uzman onayı almamıştır. Eğitimde yalnızca onaylanan train örneklerinin assistant dizileri kayba girer. Eval dosyası eğitim girdisi veya retrieval kaynağı olamaz. Test, V11 ve V12 arasında normalize tam eşleşme ve V12 içinde aile ayrımını denetler. Anlamsal sızıntı ve performans eşikleri için ayrı değerlendirme gerekir.
 
 ## Durum sözleşmesi
 
 `python academy_status.py` varsayılan olarak V11 klasörünü okur. FastAPI taslağında `app.include_router(make_router(root))` mevcut yetki kontrolleri arkasına bağlanır. root güvenilir yerel V11 dizinidir. Drive'daki runs dizini bu klasör altında erişilebilir olmalıdır. Sohbet entegrasyonu için chat_template(root) kullanılabilir. Servis bu PR ile dağıtılmaz.
 
 runs altında READY.json özetleriyle eşleşen run.json, trainer_state.json ve adaptör doğrulanır. Tamamlanan koşuda metrics.json ve eval.json da gereklidir. Eski veya eksik kayıtlardan eğitim iddiası üretilmez. Özet kontrolü kaynağın kimliğini kanıtlamaz. Yalnızca güvenilir çalışmaları içe aktarın. Checkpoint yazıldığında heartbeat.json güncellenir. 120 saniye sonra canlılık bilinmiyor olarak gösterilir. En yeni doğrulanmış koşunun eval.json dosyası kullanılır. Koşu yoksa V11/eval.json bağımsız değerlendirme için okunur. RAGAS alanları ragas altında faithfulness, context_precision, context_recall ve answer_relevancy, Promptfoo alanı promptfoo altında pass_rate şeklinde 0–1 aralığında beklenir. Colab yalnızca Trainer ölçümlerini üretir. Harici eval puanlarını oluşturmaz.
+
+## V12 hesap ve referans sözleşmesi
+
+Hesaplar Python standart kütüphanesiyle çalışır. Şema testleri için jsonschema 4.18 veya üzeri gerekir. Proje kökünde `python -B -m unittest test_calc_engine test_materials test_v12_schema` çalıştırın. Ağ, GPU ve canlı servis gerektirmez.
+
+`calc_engine.calculate(call, request)` yalnızca python.calculate ile sabit operasyon listesini kabul eder. Orkestratör input_ref alanını çözer ve kaynağı doğrulanmış girdileri request sözlüğünde ayrı verir. Örneğin shrinkage çağrısı için part_length ve shrink_rate gerekir. Her değer value ve unit alanlarını taşır. Birimsiz katsayı için "1", yüzde için "%" kullanılır. Geçersiz girdiler ValueError üretir. Model eksik alanı istemelidir. Doğrulanmamış sayıyı tahmin etmemelidir.
+
+- Kilitleme kuvvetinde toplam izdüşüm ve kalıp içi basınç kullanılır. Yolluk ve ilgili taşma ceplerini dahil edin. Al, Zn ve Mg için pik metal basıncını ayrıca sağlayın. Kuvvet N, kN ve metrik ton-kuvvet olarak döner. Makine seçiminde diğer kapasite sınırları ayrıca kontrol edilir.
+- Sac kesme kuvveti aynı anda kesilen toplam uzunluğu esas alır. Chvorinov hesabı için üs iki ve metal-kalıp çiftine özgü kalibre edilmiş sabit gerekir.
+- Tolerans kontrolü işaretli sapmaları ve dahil sınırları kullanır. Ölçüm belirsizliği ayrıca değerlendirilir. Çekme oranı kalıp boyu üzerinden tanımlanmıştır. Kalıp ölçüsü bitmiş boyun (1 − oran) değerine bölümüdür.
+- JSON şeması CAMPUS ve ISO 10350-1 için sınırlı bir veri profilidir. Kaynak, revizyon ve konum zorunludur. Ölçümü olmayan alan null kalır. Amorf malzemede Tm null olmalıdır. Çelik tanımları malzemelerin koşulsuz birbirinin yerine kullanılabileceği anlamına gelmez.
+- 14 yeni çift yönlü terim ailesi bölüm bazında ayrıldı. Hesap işlemleri iki kümenin birleşiminde kapsanır. Bazı işlem adları yalnızca değerlendirmede bulunur. Bu küçük küme araç yönlendirme ve genelleme denemesidir. Tüm kayıtlar uzman incelemesi bekler.
