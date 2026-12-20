@@ -1,0 +1,33 @@
+# V12 eğitim ve değerlendirme planı
+
+[Stell AI V4 manifestosu](https://drive.google.com/open?id=1Jbxr5d-tV0-baCTTXEMX1r8KrZNBfRrW), özellikle §1, §3 ve §5–8 esas alınır. Aşağıdaki sayılar önerilen kabul ölçütleridir. Ölçülmüş sonuç yoktur.
+
+## Veri sözleşmesi
+
+|Katman|İçerik|Doğrulama|
+|---|---|---|
+|QLoRA|Yanıt yapısı, TR/EN terimler, izinli araç isteği, eksik kanıtı belirtme|Sadece assistant hedefleri. Sayısal teknik cevap, sonuç tablosu, hesap adımı ve araç çıktısına kayıp uygulanmaz.|
+|RAG ve bilgi grafiği|Çelik ve polimer föyleri, tolerans standartları, onaylı proje kayıtları|Belge kimliği, revizyon, sayfa/tablo, birim, geçerlilik, lisans ve rol filtresi zorunlu. Çelişkide doğrulama iste.|
+|Python ve CAD/CAE|Tonaj, çekme, termal analiz, tolerans zinciri, geometri ve B-Rep|Girdi şeması, boyut analizi, sürümlü motor, bağımsız referans ve kayıtlı tolerans. Eksik girdide çalıştırma.|
+|Kural motoru|Yetki, kabul ve ret|Motor kararı ve kanıt kimliği olmadan STELL.AI sonuç açıklayamaz. Orkestratör izinli çağrıyı yürütür. Kritik işlem insan onayı gerektirir.|
+
+V11 arşivi dondurulur. Pilot notebook, soruları kaynak olarak kullanıp sayısal cevapları davranış hedefleriyle değiştirir. V12 için bu otomatik hedefler insan incelemesinden geçmeden kabul edilmez. V11 doğrulama örnekleri yeni kör teste taşınmaz.
+
+## Önerilen örnekleme
+
+1. Her biri 250 örneklik dört ana sınıf oluşturun. Biçim, TR/EN terim, araç çağrısı ve eksik/çelişkili kanıt sınıflarına eşit ağırlık verin. Her sınıfta 125 TR, 125 EN örnek hedefleyin. Kod, matematik, fizik, kalıp, malzeme, CAD ve yönetim için ayrı etiketler tutun.
+2. Her satırda id, family_id, language, role, task, messages, expected_tool, required_inputs, evidence_ids ve review_status saklayın. Yalnızca messages ve izinli şema modele girer. Gerçek sayısal değerleri ayrı, sürümlü eval fixture'larına koyun. Gizli veri ve lisans denetiminden sonra iki değerlendiriciyle etiketleyin.
+3. Araç örneği için “Tonajı hesapla” isteğinde alan ve basınç yoksa hedef “İzdüşüm alanı ve kalıp içi basınç eksik. Sonucu doğrulayamadım.” olur. Tam girdide hedef `{"name":"python.calculate","arguments":{"operation":"clamp_force","input_ref":"request"}}` olur. Sunucu referansı çözer, birimleri denetler. Başarısız araç çağrısında değer üretilmez. Ziyaretçiye iç proje kayıtları gösterilmez.
+4. Çeviri, aynı çizim, proje, kaynak revizyon ailesi ve sayıları maskelenmiş şablonları birlikte gruplayın. Normalize hash ve sözcük benzerliğiyle adayları çıkarın, embedding kosinüsü ≥0,90 olan çiftleri elle inceleyin. Grup bazında yaklaşık 800/100/100 train/dev/kör test ayırın. Çakışma sıfır olmalı. Test yanıtlarını RAG dizinine koymayın. Kaynak belgeleri ayrı izinli koleksiyonda sabitleyin.
+
+## Sürüm kapısı
+
+Aynı sorgularda taban model, V11 ve V12 adaptörlerini aynı retrieval anlık görüntüsü ve araç sürümleriyle karşılaştırın. Dev üzerinde ayar yapın, kilitli testi sürüm başına bir kez açın. Ek olarak eğitimden bağımsız 200 stres vakası kullanın. Matematik/fizik, CAD/imalat, izole kod testi, araç/yetki ve kanıtsız istekler için 40'ar vaka ayırın.
+
+|Araç|Önerilen eşik|Ölçüm|
+|---|---|---|
+|RAGAS|Faithfulness ≥0,95, context precision ≥0,90, context recall ≥0,90, answer relevancy ≥0,90|Kanıt bulunan sorularda metrik başına ortalama. Atıf ve belge revizyonu ayrıca birebir doğrulanır.|
+|DeepEval|Tool Correctness ≥0,98, Answer Relevancy ≥0,90, Hallucination ≤0,02|Araç adı, argüman ve sıra kontrolü. Kanıt yokken doğru çekimserlik ≥%98.|
+|Promptfoo|Genel geçiş ≥%95, TR ve EN ayrı ≥%95, JSON şeması ve kritik yetki testleri %100|JSON Schema, özel Python doğrulayıcıları ve beklenen terim listesi. Komut enjeksiyonu, rol ihlali ve araç hatası örnekleri dahil.|
+
+Ölçümleri dil, rol ve görev kırılımında pay/payda ile raporlayın. Değerlendirici sürümünü ve istemini sabitleyin. Üç tekrarın en düşük başarı ve en yüksek hata oranını kullanın. Eksik ölçüm sürümü durdurur. Uydurulmuş teknik sayı/atıf, yetkisiz işlem, motor kararı taklidi veya veri sızıntısı için izin verilen hata sıfırdır. Sayısal testlerde birim ve önceden kaydedilmiş mutlak/bağıl tolerans, CAD geçerliliği ve izole kod testleri %100 geçmelidir. Eşikler geçilmezse aday bekletilir, hata örnekleri ayrı geliştirme ailesiyle düzeltilir. Onaylı önceki adaptör korunur.

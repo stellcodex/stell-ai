@@ -33,17 +33,34 @@ Bozuk JSON, boş soru veya yanıt, tekrar kimliği, normalleştirilmiş soru ve 
 - [V10, 21.991 bayt](https://drive.google.com/open?id=1mIF865R-4OqStJ61IclxovfbdWybbrbG) tüm JSONL dosyalarını toplayarak türevleri yeniden eğitime katabilir. eval adındaki val alt dizisi de validation ile karışır. question/answer nesnesi ham JSON metnine düşer.
 - [V10, 22.149 bayt](https://drive.google.com/open?id=1yzacwccPXEtN4tJNtsTygCCcASr9Rbut) kayıtlı çıktıda Drive bağlantısı kurulamadı. Sıfırdan sayılan 5 ve 7 numaralı hücrelerde bozuk çok satırlı dizeler var. Dosya seçici sürümlü adları tanımıyor. Ham JSON geri dönüşü ve eğitim sonunda Drive'a kopyalama kesinti riski oluşturuyor. Kayıtlı çıktılarda doğrulanmış OOM yok.
 
-## Çalıştırma
+## Colab Pro T4 üzerinde çalıştırma
 
-ZIP'i açıp V11 dizinini MyDrive/Stell AI Academy altına koyun. T4.ipynb içinde GPU seçin ve tek oturumda tek model çalıştırın. İlk hücre paketleri kurar. PyTorch 2.6 veya üstü gerekir. 7B için yeni oturumda SIZE değerini 7B yapın. Veri özeti ve dosya özetleri kontrol edilir. Üretim servisine bağlantı gerekmez.
+Yeni bir T4 GPU oturumunda bu daldaki **T4.ipynb** dosyasını açın. **Runtime → Run all** seçin ve istenirse Drive erişimini onaylayın. Eski ZIP içindeki notebook önceki sürümdür. Yeni notebook ayrı veri yüklemesi gerektirmez. Google hesabı, erişilebilir Hugging Face ve PyPI, yeterli disk/Drive kotası ve CUDA destekli PyTorch ≥2.6 gerekir. Aynı deneyi eşzamanlı iki oturumda başlatmayın.
+
+Notebook Drive'ı bağlar, paketleri kurar ve yeni bir Python sürecinde çalışır. behavior.py ile üretilen gömülü JSON’un SHA-256 özeti doğrulanır ve yerel geçici dizine açılır. Arşivdeki sayısal cevaplar eğitime girmez. 176/20 ayrımında istekler korunur veya görev yönergesiyle genişletilir. Sadece terim, biçim, eksik kanıt bildirimi ve JSON araç önerileri hedeflenir. Araçlar çalıştırılmaz. Öneriler otomatik olarak oluşturulduğu için bağımsız uzman değerlendirmesi gerekir. token_check.json arşivdeki özgün mesajları ölçer. Davranış hedeflerinde iki tokenizer için ölçülen maksimum 292 tokendır.
 
 |Qwen2.5 Instruct|Mikro batch|Birikim|LoRA r / alpha|Token tavanı|
 |---|---:|---:|---:|---:|
-|1.5B|1|8|16 / 32|384|
-|7B|1|16|8 / 16|384|
+|1.5B varsayılan|1|8|16 / 32|384|
+|7B ayrı oturum|1|16|8 / 16|384|
 
-NF4 çift niceleme, FP16, SDPA, q_proj ve v_proj, dropout 0,05, paged_adamw_8bit, 1e-4 öğrenme oranı, iki epoch ve gradient checkpointing kullanılır. Sadece asistan yanıtı ve kapanış dizisi kayba katılır. Dinamik padding uygulanır. Her dört optimizasyon adımında Drive'a kayıt yapılır ve son iki checkpoint tutulur. Model ve veri özetine göre ayrı dizinler kullanılır. Son adaptör final altındadır.
+NF4 çift niceleme, FP16, SDPA, q_proj ve v_proj, dropout 0,05, paged_adamw_8bit, öğrenme oranı 1e-4, iki epoch ve gradient checkpointing kullanılır. Dinamik padding ve assistant maskesi etkindir. 7B için temiz oturumda SIZE seçimini değiştirin.
 
-İki gerçek tokenizer ile 196 örnekte önek, EOS ve uzunluk testleri geçti. Aralık 138–294 token oldu. Sahte checkpoint dosyalarıyla eksik kaydı atlama sınandı. Dosya mevcudiyeti ve adım kontrolü bozuk ağırlıkları saptamayabilir. GPU eğitimi, tepe VRAM, Drive yazımı, gerçek resume ve model kalitesi ölçülmedi.
+## Kaydetme ve kurtarma
 
-Yeniden üretim için V11 içinde yalnızca sekiz orijinal ana dosyayı içeren dizini python build.py /kaynak komutuna verin. sources.json sabit kaynak özetlerini denetler. Ardından transformers 4.56.2 ve jinja2 ile python verify.py çalıştırın. Python doğrulama ifadeleri etkin olmalıdır.
+Her dört güncellemede yerel kayıt tamamlanır. Drive altında MyDrive/Stell AI Academy/V11/runs/model/deney-özeti dizinine geçici kopya yazılır. SHA-256 kontrolü ardından READY.json oluşturulur ve dizin tek yeniden adlandırmayla yayımlanır. Drive FUSE uzak kalıcılık ve atomiklik garantisi vermez. Okuyucu yalnızca tam ve doğrulanmış kayıtları yerelde atomik olarak etkinleştirir. Eksik veya bozuk kayıtta bir öncekine döner. Hiç sağlam kayıt yoksa durur. Yalnızca güvenilir kişisel Drive kullanın. Yerelde son iki kayıt, Drive’da yayımlanan tüm sürümler tutulur. Kotayı izleyin.
+
+Kesintiden sonra aynı ayarlarla Run all seçin. Son hücrede Tamamlandı mesajını ve final dizininde READY.json, adapter_model.safetensors ve metrics.json dosyalarını kontrol edin. Kayıp, adım ve tepe GPU kullanımı raporlanır. Devam edilen çalışmada süre son oturuma aittir.
+
+### OOM kontrol listesi
+
+1. T4 seçimini doğrulayın. Eski model ve başka notebook süreçlerini temizlemek için oturumu silip yenisini açın.
+2. 1.5B ile başlayın. Mikro batch ve eval batch 1, NF4, FP16, use_cache=False ve checkpointing etkin kalmalı.
+3. 7B sığmazsa ayrı bir koşuda rank değerini 4 yapın veya 1.5B kullanın. Birikimi artırmak tek örneğin bellek ihtiyacını düşürmez. Dinamik padding nedeniyle tavanı 292 altına indirmek veri kontrolünü durdurur.
+4. Drive kota veya yetkilendirme hatasında yazma erişimini düzeltip yeniden başlatın. Yarım kayıtları elle hazır işaretlemeyin.
+
+### Test kapsamı
+
+İki yerel tokenizer diziniyle python test_pilot.py /path/1.5 /path/7 komutu notebook kodunu, gömülü veriyi, önekleri ve eksik/bozuk kayıt seçimlerini sınar. Küçük rastgele Qwen2 modeliyle CPU üzerinde LoRA Trainer kayıt ve devam akışı iki adımda denendi. Colab bağlantısı, T4 belleği, CUDA optimizasyonu ve gerçek model performansı sınanmadı.
+
+Arşivi yeniden üretmek için V11 içinde python build.py /kaynak ve python verify.py çalıştırın. Sekiz orijinal dosya ve etkin Python assert kontrolleri gerekir. Gömülü davranış verisinin değişmediğini test_pilot.py ile kontrol edin.
