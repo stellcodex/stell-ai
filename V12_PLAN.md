@@ -31,3 +31,13 @@ Aynı sorgularda taban model, V11 ve V12 adaptörlerini aynı retrieval anlık g
 |Promptfoo|Genel geçiş ≥%95, TR ve EN ayrı ≥%95, JSON şeması ve kritik yetki testleri %100|JSON Schema, özel Python doğrulayıcıları ve beklenen terim listesi. Komut enjeksiyonu, rol ihlali ve araç hatası örnekleri dahil.|
 
 Ölçümleri dil, rol ve görev kırılımında pay/payda ile raporlayın. Değerlendirici sürümünü ve istemini sabitleyin. Üç tekrarın en düşük başarı ve en yüksek hata oranını kullanın. Eksik ölçüm sürümü durdurur. Uydurulmuş teknik sayı/atıf, yetkisiz işlem, motor kararı taklidi veya veri sızıntısı için izin verilen hata sıfırdır. Sayısal testlerde birim ve önceden kaydedilmiş mutlak/bağıl tolerans, CAD geçerliliği ve izole kod testleri %100 geçmelidir. Eşikler geçilmezse aday bekletilir, hata örnekleri ayrı geliştirme ailesiyle düzeltilir. Onaylı önceki adaptör korunur.
+
+## Çalıştırılabilir başlangıç kümesi
+
+Kök dizinde `python build_v12_scaffold.py` çalıştırıldığında 10 eğitim adayı ve 12 altın değerlendirme taslağı üretilir. `python -m unittest discover -v` için FastAPI ve TestClient bağımlılıkları gerekir. Şema kapalı örnek kataloğuyla sınırlıdır. Yeni aile eklenirken dil, kaynak, hedef araç ve yanıt gözden geçirilmelidir. pending etiketli örnekler uzman onayı almamıştır. Eğitimde yalnızca onaylanan train örneklerinin assistant dizileri kayba girer. Eval dosyası eğitim girdisi veya retrieval kaynağı olamaz. Test, V11 ve V12 arasında normalize tam eşleşme ve V12 içinde aile ayrımını denetler. Anlamsal sızıntı ve performans eşikleri için ayrı değerlendirme gerekir.
+
+## Durum sözleşmesi
+
+`python academy_status.py` varsayılan olarak V11 klasörünü okur. FastAPI taslağında `app.include_router(make_router(root))` mevcut yetki kontrolleri arkasına bağlanır. root güvenilir yerel V11 dizinidir. Drive'daki runs dizini bu klasör altında erişilebilir olmalıdır. Sohbet entegrasyonu için chat_template(root) kullanılabilir. Servis bu PR ile dağıtılmaz.
+
+runs altında READY.json özetleriyle eşleşen run.json, trainer_state.json ve adaptör doğrulanır. Tamamlanan koşuda metrics.json ve eval.json da gereklidir. Eski veya eksik kayıtlardan eğitim iddiası üretilmez. Özet kontrolü kaynağın kimliğini kanıtlamaz. Yalnızca güvenilir çalışmaları içe aktarın. Checkpoint yazıldığında heartbeat.json güncellenir. 120 saniye sonra canlılık bilinmiyor olarak gösterilir. En yeni doğrulanmış koşunun eval.json dosyası kullanılır. Koşu yoksa V11/eval.json bağımsız değerlendirme için okunur. RAGAS alanları ragas altında faithfulness, context_precision, context_recall ve answer_relevancy, Promptfoo alanı promptfoo altında pass_rate şeklinde 0–1 aralığında beklenir. Colab yalnızca Trainer ölçümlerini üretir. Harici eval puanlarını oluşturmaz.
