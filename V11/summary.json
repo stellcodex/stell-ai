@@ -1,0 +1,123 @@
+{
+  "rows": 1101,
+  "invalid_json": 0,
+  "missing_pair": 0,
+  "duplicate_id": 0,
+  "duplicate_prompt": 0,
+  "duplicate_pair": 0,
+  "flags": {
+    "manual_revision": 8,
+    "premature_rounding": 10,
+    "shrinkage_basis": 10,
+    "answer_repeat": 306,
+    "scenario_difficulty_drift": 120,
+    "case_difficulty_drift": 196,
+    "eco_approval": 28,
+    "generic_body": 600,
+    "unqualified_cpk": 200,
+    "authority_boundary": 60
+  },
+  "excluded": {
+    "unsafe_api_or_save": 2,
+    "ambiguous_parameter": 30,
+    "scenario_template": 114,
+    "case_template": 189,
+    "topic_template": 570
+  },
+  "edited_kept": 61,
+  "exported": true,
+  "overlap": 0,
+  "checks": {
+    "id": 0,
+    "prompt": 0,
+    "answer": 0,
+    "numeric_template": 0,
+    "topic": 0
+  },
+  "counts": {
+    "train": 176,
+    "validation": 20
+  },
+  "distribution": {
+    "train": {
+      "version": {
+        "1": 11,
+        "2": 43,
+        "3": 43,
+        "4": 48,
+        "5": 5,
+        "6": 9,
+        "7": 9,
+        "8": 8
+      },
+      "difficulty": {
+        "intermediate": 49,
+        "advanced": 43,
+        "beginner": 47,
+        "expert": 37
+      },
+      "domain": {
+        "SolidWorks, CAD/CAM ve parametrik modelleme": 2,
+        "Parasolid, STEP, IGES, STL ve GLB formatları": 2,
+        "Plastik ve metal enjeksiyon": 2,
+        "Kalıp tasarımı, sıcak yolluk ve soğutma sistemleri": 1,
+        "CNC, üretim ve kalite kontrol": 1,
+        "Programlama dilleri ve CAD makroları": 1,
+        "Yapay zekâ ajanları, sistem yönetimi ve siber güvenlik": 2,
+        "Yapay zekâ, ajanlar ve model eğitimi": 7,
+        "Matematik, fizik ve mühendislik hesaplamaları": 18,
+        "Python, C, C++, C#, JavaScript, TypeScript, SQL ve diğer programlama dilleri": 9,
+        "Plastik, metal ve silikon enjeksiyon": 10,
+        "Siber güvenlik ve veri koruma": 8,
+        "Kalıp tasarımı, malzeme bilimi ve Moldflow": 17,
+        "SolidWorks ve diğer CAD programları": 7,
+        "CAD/CAM makroları ve API programlama": 11,
+        "Yönetici, departman koordinasyonu ve görev dağıtımı": 8,
+        "Sunucu, Docker, AWS, veritabanı ve ağ yönetimi": 8,
+        "CNC, G-code, üretim ve kalite kontrol": 29,
+        "Türkçe ve İngilizce teknik iletişim": 7,
+        "ileri_muhendislik": 9,
+        "yazilim_yapay_zeka": 9,
+        "ceo_yonetim": 8
+      }
+    },
+    "validation": {
+      "version": {
+        "1": 2,
+        "2": 5,
+        "3": 5,
+        "4": 2,
+        "5": 2,
+        "6": 1,
+        "7": 1,
+        "8": 2
+      },
+      "difficulty": {
+        "beginner": 6,
+        "advanced": 4,
+        "expert": 4,
+        "intermediate": 6
+      },
+      "domain": {
+        "Parasolid, STEP, IGES, STL ve GLB formatları": 1,
+        "Matematik, fizik ve mühendislik geometrisi": 1,
+        "Sunucu, Docker, AWS, veritabanı ve ağ yönetimi": 2,
+        "Yapay zekâ, ajanlar ve model eğitimi": 2,
+        "Türkçe ve İngilizce teknik iletişim": 2,
+        "Siber güvenlik ve veri koruma": 2,
+        "Kalıp tasarımı, malzeme bilimi ve Moldflow": 1,
+        "Python, C, C++, C#, JavaScript, TypeScript, SQL ve diğer programlama dilleri": 1,
+        "Yönetici, departman koordinasyonu ve görev dağıtımı": 1,
+        "SolidWorks ve diğer CAD programları": 2,
+        "CAD/CAM makroları ve API programlama": 1,
+        "ileri_muhendislik": 1,
+        "yazilim_yapay_zeka": 1,
+        "ceo_yonetim": 2
+      }
+    }
+  },
+  "sha256": {
+    "train": "3fe70e06c527b9af5fa7b940e51707ac0a5b62e5a75306ac9e10196989ca6da7",
+    "validation": "66e0f249f21bbf3168b4913b809c38b1354e493081d1534faa40556121acf85b"
+  }
+}
