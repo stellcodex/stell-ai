@@ -1,9 +1,9 @@
 name: Academy Foundation single-step tests
 on:
   pull_request:
-    paths: ['academy_runner/**', 'tests/test_foundation_step.py', 'runtime_app/academy_foundation.py', 'runtime_app/academy_assessment.py', '.github/workflows/academy-foundation-step.yml']
+    paths: ['academy_runner/**', 'tests/test_foundation*.py', 'runtime_app/academy_foundation.py', 'runtime_app/academy_assessment.py', '.github/workflows/academy-foundation-step.yml']
   push:
-    paths: ['academy_runner/**', 'tests/test_foundation_step.py', 'runtime_app/academy_foundation.py', 'runtime_app/academy_assessment.py', '.github/workflows/academy-foundation-step.yml']
+    paths: ['academy_runner/**', 'tests/test_foundation*.py', 'runtime_app/academy_foundation.py', 'runtime_app/academy_assessment.py', '.github/workflows/academy-foundation-step.yml']
 jobs:
   offline-foundation:
     runs-on: ubuntu-latest
@@ -14,5 +14,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Single-step checkpoint and crash recovery (synthetic only)
-        run: python -B -m unittest discover -s tests -p test_foundation_step.py -v
+      - name: Foundation registration, checkpoint and crash recovery (synthetic only)
+        run: python -B -m unittest discover -s tests -p 'test_foundation*.py' -v
