@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from datetime import datetime, timezone
 from typing import Any
@@ -11,6 +12,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import text
 
+from runtime_app.lib.academy_intake import runtime_status as academy_runtime_status
 from runtime_app.lib.backend_client import get_file_context, get_rule_config
 from runtime_app.lib.db import db_session
 from runtime_app.lib.ids import normalize_scx_id
@@ -514,7 +516,7 @@ def memory_search(data: MemorySearchIn):
 
 @app.get("/capabilities")
 def capabilities():
-    return {
+    payload = {
         "platform": "STELL.AI",
         "mode": "ACTIVE",
         "modules": [
@@ -526,3 +528,9 @@ def capabilities():
         ],
         "generated_at": _now().isoformat(),
     }
+    # Private review status is opt-in and contains no scope, lesson, path or count.
+    # No provider or scheduler is started by this endpoint.
+    academy_db = os.environ.get("STELL_ACADEMY_REVIEW_DB")
+    if academy_db:
+        payload["academy"] = academy_runtime_status(academy_db)
+    return payload
