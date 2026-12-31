@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "level": {
+      "type": "integer"
+    },
+    "domain": {
+      "type": "string"
+    },
+    "concept": {
+      "type": "string"
+    },
+    "global_perspective": {
+      "type": "string"
+    },
+    "practical_use": {
+      "type": "string"
+    },
+    "t_valid": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "t_invalid": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    }
+  },
+  "required": [
+    "id",
+    "level",
+    "domain",
+    "concept",
+    "global_perspective",
+    "practical_use",
+    "t_valid",
+    "t_invalid"
+  ]
+}

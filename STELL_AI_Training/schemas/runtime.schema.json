@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "base_model": {
+      "type": "string"
+    },
+    "persona_adapter": {
+      "type": "string"
+    },
+    "domain_adapter": {
+      "type": "string"
+    },
+    "rag_sources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "visual_manifest": {
+      "type": "string"
+    },
+    "canonical_backup_targets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "disposable_runtime": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "base_model",
+    "persona_adapter",
+    "domain_adapter",
+    "rag_sources",
+    "visual_manifest",
+    "canonical_backup_targets",
+    "disposable_runtime"
+  ]
+}

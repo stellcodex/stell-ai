@@ -1,0 +1,56 @@
+{
+  "mode": "RAG",
+  "train": false,
+  "levels": [
+    {
+      "level": 1,
+      "domains": [
+        "Mantık",
+        "okuduğunu anlama",
+        "eleştirel düşünme",
+        "sebep-sonuç",
+        "temel matematik",
+        "bilgi doğrulama"
+      ],
+      "folder": "level_01_temel_dusunme",
+      "template": "level_01_temel_dusunme/template.jsonl"
+    },
+    {
+      "level": 2,
+      "domains": [
+        "Sosyal/kültürel psikoloji",
+        "iletişim",
+        "çatışma çözümü",
+        "dünya kültürleri",
+        "toplumların stres/karar biçimleri"
+      ],
+      "folder": "level_02_insan_ve_kultur",
+      "template": "level_02_insan_ve_kultur/template.jsonl"
+    },
+    {
+      "level": 3,
+      "domains": [
+        "Mühendislik",
+        "CAD/FreeCAD/üretim",
+        "yazılım mimarisi",
+        "veri analizi",
+        "sistem düşüncesi"
+      ],
+      "folder": "level_03_bilim_teknoloji_uretim",
+      "template": "level_03_bilim_teknoloji_uretim/template.jsonl"
+    },
+    {
+      "level": 4,
+      "domains": [
+        "Dünya tarihi",
+        "ekonomi",
+        "sürdürülebilirlik",
+        "etik karar alma",
+        "kriz yönetimi",
+        "uzun vadeli stratejik bakış"
+      ],
+      "folder": "level_04_kuresel_strateji_ve_etik",
+      "template": "level_04_kuresel_strateji_ve_etik/template.jsonl"
+    }
+  ]
+}

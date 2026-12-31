@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "t_valid": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "t_invalid": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "keys": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "content": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "category",
+    "t_valid",
+    "t_invalid",
+    "keys",
+    "content"
+  ]
+}

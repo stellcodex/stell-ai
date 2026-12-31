@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "file_name": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "memory_ref": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "caption": {
+      "type": "string"
+    },
+    "prompt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "file_name",
+    "category",
+    "memory_ref",
+    "tags",
+    "caption",
+    "prompt"
+  ]
+}

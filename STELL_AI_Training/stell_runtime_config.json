@@ -1,0 +1,15 @@
+{
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "persona_adapter": "01_KARAKTER_VE_EGITIM/adapters/stell_v5_persona",
+  "domain_adapter": "02_AKADEMI_VE_TEKNIK/adapters/stell_academy_logic",
+  "rag_sources": [
+    "03_HAFIZA_VE_BILGI/stell_v5_rag_memory.jsonl",
+    "03_HAFIZA_VE_BILGI/curriculum/"
+  ],
+  "visual_manifest": "04_GORSELLER/stell_visual_manifest.json",
+  "canonical_backup_targets": [
+    "GitHub",
+    "Google Drive"
+  ],
+  "disposable_runtime": true
+}

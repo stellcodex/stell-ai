@@ -1,0 +1,20 @@
+{
+  ".gitignore": "893061feee94f062b69832e6cec6af258106e811f945f7c8d38d4c821a16043b",
+  "01_KARAKTER_VE_EGITIM/train_stell_v5_persona_qlora.ipynb": "ce8d16a78243b0c797a1d41a16bdcf3d0a3b29ff18e5d66cef6818b5431c6da2",
+  "01_KARAKTER_VE_EGITIM/train_stell_v5_persona_qlora.py": "94f1ab60769cbc9b5a04bc59ee6a149c147fb2f6a2be9a645db028e4df931d3a",
+  "02_AKADEMI_VE_TEKNIK/train_stell_academy_qlora.ipynb": "cfefee14823793c13ac596effe19675a763ea868a8e51bd5e628f78b65860dc5",
+  "02_AKADEMI_VE_TEKNIK/train_stell_academy_qlora.py": "535cc8fd6594298d93b1dac64ff4774bcc255cdf3d07d07e29475ba1d5087f9d",
+  "03_HAFIZA_VE_BILGI/curriculum/curriculum_index.json": "853bff60cb0a1ee70f2c192c82e3fc1cd18b1d38eef6a32180d2568d8349a00d",
+  "03_HAFIZA_VE_BILGI/curriculum/level_01_temel_dusunme/template.jsonl": "04c65a3afa4e837dc13238e43990e0b5796e5f0af19a62476b74052c2d14f664",
+  "03_HAFIZA_VE_BILGI/curriculum/level_02_insan_ve_kultur/template.jsonl": "a7c253efc185f4ee0ac73043177ca0a4506541c6afb38cd82a678f591c0bcb59",
+  "03_HAFIZA_VE_BILGI/curriculum/level_03_bilim_teknoloji_uretim/template.jsonl": "21c38588e8b9a279b04423d5126d23f08ac4e2ba4cd0d818728c5812dcd0028b",
+  "03_HAFIZA_VE_BILGI/curriculum/level_04_kuresel_strateji_ve_etik/template.jsonl": "bcbe7678b3b5739df1e151b25b112b1ab2004c04c4e2aad7ceb822e93bd10187",
+  "03_HAFIZA_VE_BILGI/rag.py": "c6196c7ae951ff1282fd2cf60020a763814ada38e30225573f136c995835f463",
+  "schemas/curriculum.schema.json": "9e2a794a8b840f25682ea9a5650a03798d990411cc953f5ea67e42cf4841d5f5",
+  "schemas/memory.schema.json": "8d35ad21fa8859b6e10c14fbf3c858da1ccc0e02155b78c558b4774022a2d08d",
+  "schemas/messages.schema.json": "e6fc903113611eefdb445a81994d4cb10aed6cafca2dbf6f5a27efb41529fbb5",
+  "schemas/runtime.schema.json": "b020dee84ef7ad4c33b2e7dd15177a40bfcc9cb09462a7ae410e2a15d1daf633",
+  "schemas/visual.schema.json": "f1977c94df35bff5c5c1611acfbc48900c6ee12b01b4cfc87181099bc7e46e4b",
+  "stell_runtime_config.json": "9d41a233cab4271eb27abcb87216aaebc9536c542396c08dff626e1176d885b8",
+  "verify.py": "c25517174a65f28725ae2e7a6b6bcd72e9142acae628fb7bc3b97dd4b7b91e0b"
+}
